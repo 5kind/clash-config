@@ -13,3 +13,8 @@ secret
 output.yaml
 final_config.yaml
 temp_config.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
