@@ -166,8 +166,10 @@ proxy-groups:
 - {name: 其他流量, <<: *proxy-group-default, # <<: *proxy-group-highflow,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png"}
   # 地区分组：亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 下载专线, EMBY专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择
-- {name: 订阅信息, type: select, include-all: true, filter: *filter-provider-info,
+- {name: 订阅信息, type: load-balance, include-all: true, filter: *filter-provider-info, lazy: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png"}
+- {name: 分流状态, type: load-balance, proxies: [学术开发, 人工智能, 社交媒体, 游戏加速, 云盘下载, 影音娱乐, NSFW, 国内流量, 广告阻断, 其他流量], lazy: true,
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png"}
 - {name: 原生加速, type: select, include-all: true, filter: "(?i)(原生|混合负载|全球加速|动态加速|智能路由|ISP|家宽)",
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Back.png"}
 - {name: 倍率专线, type: select, include-all: true, filter: "(?i)(专|專|高倍)",
