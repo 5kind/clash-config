@@ -2,11 +2,32 @@
 # -*- coding: utf-8 -*-
 
 import argparse
+import base64
+import binascii
+import os
 import sys
+import urllib.request
 from pathlib import Path
 
 import yaml
 from yaml.tokens import KeyToken, ScalarToken, ValueToken
+
+
+SUBSCRIPTION_TIMEOUT = 30
+# Subscription hosts sniff the User-Agent and may answer with something other
+# than Clash YAML (403, plain node list, or base64 v2ray links). Clash.Meta is
+# the only identifier both providers in use answer with full Clash config.
+SUBSCRIPTION_USER_AGENT = "clash.meta/v1.19.0"
+DEFAULT_PROXY_SERVER_NAMESERVERS = [
+    "https://doh.pub/dns-query",
+    "https://dns.alidns.com/dns-query",
+]
+
+
+def warn(message):
+    """Emit a warning that surfaces in GitHub Actions and local runs alike."""
+    prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "WARNING:"
+    print(f"{prefix} {message}", file=sys.stderr)
 
 
 def find_top_level_entries(text):
@@ -147,6 +168,204 @@ def merge_override(template, override):
     return template
 
 
+def fetch_subscription(url):
+    """Download a subscription body as raw bytes."""
+
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": SUBSCRIPTION_USER_AGENT},
+    )
+    with urllib.request.urlopen(request, timeout=SUBSCRIPTION_TIMEOUT) as response:
+        return response.read()
+
+
+def parse_subscription(raw):
+    """Parse a subscription blob into a mapping.
+
+    Subscriptions may arrive as plain YAML or base64-encoded YAML. Try the
+    literal text first, then standard and URL-safe base64 variants.
+    """
+
+    if not raw:
+        return {}
+
+    candidates = []
+
+    try:
+        candidates.append(raw.decode("utf-8-sig"))
+    except UnicodeDecodeError:
+        pass
+
+    compact = bytes(byte for byte in raw if byte not in b" \t\r\n")
+    for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+        try:
+            padded = compact + b"=" * (-len(compact) % 4)
+            candidates.append(decoder(padded).decode("utf-8-sig"))
+        except (binascii.Error, UnicodeDecodeError, ValueError):
+            pass
+
+    for text in candidates:
+        try:
+            data = yaml.safe_load(text)
+        except yaml.YAMLError:
+            continue
+        if isinstance(data, dict):
+            return data
+
+    return {}
+
+
+def get_dns_field(data, field):
+    """Read a DNS field from either the document root or its dns mapping."""
+
+    if field in data:
+        return data[field]
+
+    dns = data.get("dns")
+    if isinstance(dns, dict) and field in dns:
+        return dns[field]
+
+    return None
+
+
+def extract_servers(data):
+    """Collect unique proxy server hostnames, preserving first-seen order."""
+
+    servers = []
+    for proxy in data.get("proxies") or []:
+        if isinstance(proxy, dict) and proxy.get("server"):
+            servers.append(str(proxy["server"]))
+
+    return list(dict.fromkeys(servers))
+
+
+def normalize_dns_list(value):
+    """Coerce a nameserver value into a list of non-empty strings."""
+
+    if isinstance(value, str):
+        return [value] if value else []
+    if isinstance(value, list):
+        return [str(item) for item in value if item]
+    return []
+
+
+def add_dns(policy, domain, dns_list):
+    """Append DNS servers to a domain bucket without duplicates."""
+
+    bucket = policy.setdefault(domain, [])
+    for dns in dns_list:
+        if dns not in bucket:
+            bucket.append(dns)
+
+
+def provider_urls(config_text):
+    """Extract provider names and URLs from the fully merged config text.
+
+    The providers file alone cannot be parsed because it reuses anchors
+    defined in the template, so call this only after replace_providers().
+    """
+
+    data = yaml.safe_load(config_text) or {}
+    providers = data.get("proxy-providers") or {}
+
+    result = []
+    for name, config in providers.items():
+        if isinstance(config, dict) and config.get("url"):
+            result.append((str(name), str(config["url"])))
+
+    return result
+
+
+def has_proxy_server_nameserver(config_text):
+    """Check for a non-empty proxy-server-nameserver in the merged config."""
+
+    data = yaml.safe_load(config_text) or {}
+    if not isinstance(data, dict):
+        return False
+    dns = data.get("dns")
+    if not isinstance(dns, dict):
+        return False
+    return bool(dns.get("proxy-server-nameserver"))
+
+
+def build_dns_policy(config_text):
+    """Build dns.proxy-server-nameserver-policy from subscription files."""
+
+    policy = {}
+    # key -> set of provider names that declared nameservers for that key.
+    # Only providers that actually carry proxy-server-nameserver(-policy)
+    # count as declarers; merely sharing a server does not.
+    declared_by = {}
+    handled = 0
+
+    for name, url in provider_urls(config_text):
+        try:
+            raw = fetch_subscription(url)
+        except Exception as exc:
+            warn(f"订阅 {name} 拉取失败，已跳过：{exc}")
+            continue
+
+        data = parse_subscription(raw)
+        if not data:
+            warn(f"订阅 {name} 无法解析为 YAML，已跳过")
+            continue
+
+        existing = get_dns_field(data, "proxy-server-nameserver-policy")
+        nameserver = get_dns_field(data, "proxy-server-nameserver")
+        servers = extract_servers(data)
+
+        if isinstance(existing, dict) and existing:
+            handled += 1
+            for domain, dns_list in existing.items():
+                key = str(domain)
+                add_dns(policy, key, normalize_dns_list(dns_list))
+                declared_by.setdefault(key, set()).add(name)
+
+        elif nameserver:
+            dns_list = normalize_dns_list(nameserver)
+            if not dns_list:
+                continue
+            if not servers:
+                warn(f"订阅 {name} 含 proxy-server-nameserver 但无 proxies[].server，已跳过")
+                continue
+            handled += 1
+            for server in servers:
+                add_dns(policy, server, dns_list)
+                declared_by.setdefault(server, set()).add(name)
+
+    if not policy:
+        if handled == 0:
+            warn("订阅均未提供 proxy-server-nameserver(-policy)，保留模板 DNS 配置")
+        return None
+
+    # A single provider may legitimately declare several nameservers, and may
+    # list the same server in several proxies; both collapse into one bucket.
+    # Only several *providers* declaring nameservers for the same key is
+    # suspicious, because the key is then resolved by nameservers that were
+    # not meant for it.
+    for key, providers in declared_by.items():
+        if len(providers) > 1:
+            names = "、".join(sorted(providers))
+            warn(
+                f"{key} 的 nameserver 被 {len(providers)} 个 provider 分别声明"
+                f"（{names}），已全部合入；可能请求了错误的 nameserver"
+            )
+
+    generated = {"dns": {}}
+    if not has_proxy_server_nameserver(config_text):
+        generated["dns"]["proxy-server-nameserver"] = list(
+            DEFAULT_PROXY_SERVER_NAMESERVERS
+        )
+    generated["dns"]["proxy-server-nameserver-policy"] = policy
+
+    return yaml.safe_dump(
+        generated,
+        allow_unicode=True,
+        sort_keys=False,
+        default_flow_style=False,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Merge Clash configuration files."
@@ -170,13 +389,27 @@ def main():
     try:
         template = Path(args.template).read_text(encoding="utf-8")
         providers = Path(args.providers).read_text(encoding="utf-8")
-        override = Path(args.override).read_text(encoding="utf-8")
 
         print(f"Template: {args.template}")
         result = replace_providers(template, providers)
         print(f"Providers: {args.providers}")
-        result = merge_override(result, override)
-        print(f"Override: {args.override}")
+
+        dns_override = build_dns_policy(result)
+        if dns_override:
+            result = merge_override(result, dns_override)
+            print("DNS policy: generated from subscriptions")
+        else:
+            print("DNS policy: none, kept template defaults")
+
+        # The override file is optional: a missing or empty file is a no-op.
+        override_path = Path(args.override)
+        if override_path.exists():
+            result = merge_override(
+                result, override_path.read_text(encoding="utf-8")
+            )
+            print(f"Override: {args.override}")
+        else:
+            print(f"Override: {args.override} (missing, ignored)")
 
         # Validate the final YAML.
         yaml.safe_load(result)

@@ -1,27 +1,28 @@
 # clash-config
 
-基于 YAML 模板和私有覆写配置构建 Mihomo 配置，通过 GitHub Actions 自动校验并发布到 GitHub Secret Gist。
+基于 YAML 模板和私有订阅配置构建 Mihomo 配置，通过 GitHub Actions 自动校验并发布到 GitHub Secret Gist。
 
 ## 设计理念
 
-仓库将配置分为三个部分：
+仓库将配置分为三个文件：
 
 | 文件 | 用途 | Git 中的存储方式 |
 |---|---|---|
 | `config.yaml` | 公共配置模板，包括基础设置、规则和策略组等 | 明文 |
 | `patch/providers.yaml` | 私有代理订阅及 `proxy-providers` 配置 | git-crypt 加密 |
-| `patch/override.yaml` | 其他私有配置覆写 | git-crypt 加密 |
+| `patch/override.yaml` | 其他私有配置覆写（当前为空，预留） | git-crypt 加密 |
 
-构建时，`scripts/merge` 将两个私有 YAML 文件合并到模板中，生成最终配置。GitHub Actions 随后使用 Mihomo 检查配置，并将结果发布到指定 Gist。
+构建时，`scripts/merge` 将私有 YAML 合并到模板中：先整体替换 `proxy-providers`，再从订阅文件中自动生成 `dns.proxy-server-nameserver-policy`，最后合并 `patch/override.yaml`（可为空）。GitHub Actions 随后使用 Mihomo 检查配置，并将结果发布到指定 Gist。
 
 主要设计原则：
 
 - **模板与私有配置分离**：公共模板不包含个人订阅、节点信息等私有内容。
 - **使用 YAML 合并而非文本 diff**：不依赖上下文敏感的补丁文件，降低模板调整导致合并失败的概率。
 - **providers 完整替换**：`patch/providers.yaml` 中的 `proxy-providers` 整体替换模板中的同名配置，保留其 YAML 原始文本结构。
-- **override 递归合并**：Mapping 递归合并，List 追加，Scalar 以覆写值为准。
+- **override 递归合并**：Mapping 递归合并，List 追加，Scalar 以覆写值为准。`patch/override.yaml` 可为空，不影响构建。
+- **DNS 策略自动生成**：构建时下载每个订阅，若含 `proxy-server-nameserver-policy` 则原样合入；若含 `proxy-server-nameserver`，则提取 `proxies[].server` 去重后生成同名策略。同一个 server 被多个 provider 分别声明 nameserver 会告警但全部保留。
 - **Git 透明加密**：通过 git-crypt 自动加密提交内容，工作区仍然使用普通 YAML 文件。
-- **自动构建和发布**：提交相关文件后，由 GitHub Actions 执行解密、合并、校验和 Gist 更新。
+- **自动构建和发布**：提交相关文件、每周定时或手动触发时，由 GitHub Actions 执行解密、合并、校验和 Gist 更新。
 
 ## 仓库结构
 
@@ -186,24 +187,25 @@ patch/providers.yaml
 patch/override.yaml
 ```
 
-该文件用于存放需要覆盖或追加到模板中的其他配置。
-
-合并规则：
+该文件用于存放需要覆盖或追加到模板中的其他配置，当前为空（预留）。合并规则：
 
 - Mapping：递归合并。
 - List：追加到原有列表。
 - Scalar：使用覆写文件中的值。
+- 文件缺失或为空时视为无操作，构建照常进行。
 
-例如：
+### DNS 策略自动生成
 
-```yaml
-secret: "你的密钥"
-dns:
-  proxy-server-nameserver-policy:
-    "example.com": "https://dns.example.com/dns-query"
-```
+构建时会自动解析 `patch/providers.yaml` 中每个 provider 的 `url`：
 
-可以只在 override 中定义需要追加或覆盖的部分，不必复制整个 `dns` 配置。
+- 订阅含 `proxy-server-nameserver-policy`（可在顶层或 `dns` 下）：原样合入。
+- 订阅含 `proxy-server-nameserver`：收集 `proxies[].server` 去重后作为策略键，nameserver 列表作为值。
+- 单个 provider 为一个 server 声明多个 nameserver，或在多个 `proxies` 中重复出现同一 server，均属正常，且只按去重后一条合并。
+- 只有**声明了 nameserver 的 provider** 才计入告警：同一个 server 被 2 个及以上 provider 分别声明 nameserver 时输出警告（可能请求了错误的 nameserver），但仍全部合入。仅是共享同一 server、并未声明 nameserver 的 provider 不触发告警。
+- 订阅下载或解析失败会告警并跳过，不影响其他订阅。
+- 订阅支持明文 YAML 与 base64 编码两种格式。
+
+若所有订阅均未提供相关字段，则保留模板中的 DNS 配置不变。
 
 ### 本地构建
 
@@ -219,25 +221,22 @@ python3 scripts/merge \
 
 默认情况下，脚本也支持不带参数运行，使用内置默认路径。
 
-生成的 `output.yaml` 是合并后的完整配置。
+生成的 `output.yaml` 是合并后的完整配置。本地构建同样会下载订阅并生成 DNS 策略。
 
 ## 自动构建与发布
 
-GitHub Actions 在以下文件发生变化时触发：
+GitHub Actions 在以下情况触发：
 
-- `config.yaml`
-- `patch/override.yaml`
-- `patch/providers.yaml`
-- `.github/workflows/` 下的工作流文件
-
-也可以通过 Actions 页面手动触发 `workflow_dispatch`。
+- `config.yaml`、`patch/override.yaml`、`patch/providers.yaml`、`scripts/**` 或工作流文件发生变化并 push 到 `main`。
+- 每周定时运行（UTC 周日 18:00，即北京时间周一 02:00）。
+- 通过 Actions 页面手动触发 `workflow_dispatch`。
 
 工作流执行过程：
 
 1. Checkout 仓库。
 2. 安装 git-crypt 和 PyYAML。
 3. 从 `GIST_ID` 生成密钥并解锁私有文件。
-4. 合并模板与私有 YAML 配置。
+4. 合并模板与私有 YAML，并自动生成 DNS 策略。
 5. 获取 Mihomo 最新版本。
 6. 缓存 Mihomo 程序及工作数据。
 7. 使用 `mihomo -t` 校验最终配置。
