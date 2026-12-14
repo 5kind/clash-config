@@ -67,30 +67,48 @@ jobs:
       - name: Get latest mihomo version
         id: get_version
         run: |
-          VERSION_TAG="$(
-            curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest |
-            jq -er '.tag_name'
-          )"
+          VERSION_TAG=""
+          DEB_URL=""
 
-          if [ -z "$VERSION_TAG" ]; then
-            echo "::error::Could not determine mihomo version."
-            exit 1
+          if API_JSON="$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest 2>/tmp/mihomo-api.err)"; then
+            VERSION_TAG="$(printf '%s' "$API_JSON" | jq -er '.tag_name' 2>/dev/null || true)"
+            DEB_URL="$(printf '%s' "$API_JSON" | jq -r '
+              [
+                .assets[]
+                | select(.name | contains("linux-amd64-v3") and endswith(".deb"))
+              ]
+              | first
+              | .browser_download_url // empty
+            ' 2>/dev/null || true)"
+          else
+            echo "::warning::Failed to query mihomo latest release: $(cat /tmp/mihomo-api.err)"
           fi
 
-          echo "Latest mihomo version: $VERSION_TAG"
-          echo "VERSION_TAG=$VERSION_TAG" >> "$GITHUB_OUTPUT"
+          if [ -n "$VERSION_TAG" ]; then
+            echo "Latest mihomo version: $VERSION_TAG"
+            echo "RESOLVED=true" >> "$GITHUB_OUTPUT"
+            echo "VERSION_TAG=$VERSION_TAG" >> "$GITHUB_OUTPUT"
+            echo "DEB_URL=$DEB_URL" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not determine latest mihomo version; will reuse cached package if available."
+            echo "RESOLVED=false" >> "$GITHUB_OUTPUT"
+            echo "VERSION_TAG=unresolved" >> "$GITHUB_OUTPUT"
+            echo "DEB_URL=" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Get cache month
         id: cache_month
         run: |
           echo "MONTH=$(date -u +'%Y-%m')" >> "$GITHUB_OUTPUT"
 
-      - name: Cache mihomo package
+      - name: Restore mihomo package cache
         id: cache_mihomo
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/mihomo.deb
           key: ${{ runner.os }}-mihomo-${{ steps.get_version.outputs.VERSION_TAG }}
+          restore-keys: |
+            ${{ runner.os }}-mihomo-
 
       - name: Cache mihomo working directory
         id: cache_workdir
@@ -100,33 +118,56 @@ jobs:
           key: ${{ runner.os }}-mihomo-data-${{ steps.cache_month.outputs.MONTH }}
 
       - name: Download mihomo if not cached
-        if: steps.cache_mihomo.outputs.cache-hit != 'true'
+        id: download_mihomo
+        if: steps.get_version.outputs.RESOLVED == 'true' && steps.cache_mihomo.outputs.cache-hit != 'true'
+        env:
+          DEB_URL: ${{ steps.get_version.outputs.DEB_URL }}
         run: |
-          echo "Cache miss. Downloading mihomo..."
-
-          DEB_URL="$(
-            curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest |
-            jq -r '
-              [
-                .assets[]
-                | select(.name | contains("linux-amd64-v3") and endswith(".deb"))
-              ]
-              | first
-              | .browser_download_url // empty
-            '
-          )"
-
           if [ -z "$DEB_URL" ]; then
-            echo "::error::Could not find mihomo linux-amd64-v3 package."
-            exit 1
+            echo "::error::Could not find mihomo linux-amd64-v3 package in latest release."
+            if [ -s /tmp/mihomo.deb ]; then
+              echo "::warning::Reusing cached mihomo package instead."
+            else
+              exit 1
+            fi
+          elif wget -q -O /tmp/mihomo.deb.new "$DEB_URL" && [ -s /tmp/mihomo.deb.new ]; then
+            mv /tmp/mihomo.deb.new /tmp/mihomo.deb
+            echo "Cache miss. Downloaded mihomo package for ${{ steps.get_version.outputs.VERSION_TAG }}."
+            echo "DOWNLOADED=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f /tmp/mihomo.deb.new
+            echo "::warning::Failed to download mihomo package from $DEB_URL."
+            if [ -s /tmp/mihomo.deb ]; then
+              echo "::warning::Reusing cached mihomo package instead."
+            else
+              echo "::error::No cached mihomo package available."
+              exit 1
+            fi
           fi
 
-          wget -q -O /tmp/mihomo.deb "$DEB_URL"
-
+      - name: Ensure mihomo package is available
+        run: |
           if [ ! -s /tmp/mihomo.deb ]; then
-            echo "::error::Downloaded mihomo package is empty."
+            echo "::error::No mihomo package available (latest release unresolved/failed and cache missing)."
             exit 1
           fi
+
+          if [ "${{ steps.get_version.outputs.RESOLVED }}" != "true" ]; then
+            echo "::warning::Using cached mihomo package because latest release could not be resolved:"
+          elif [ "${{ steps.download_mihomo.outputs.DOWNLOADED }}" != "true" ] && [ "${{ steps.cache_mihomo.outputs.cache-hit }}" != "true" ]; then
+            echo "::warning::Using cached mihomo package because the new download was unavailable:"
+          else
+            echo "Using mihomo package:"
+          fi
+
+          ls -lh /tmp/mihomo.deb
+
+      - name: Save mihomo package cache
+        if: steps.download_mihomo.outputs.DOWNLOADED == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/mihomo.deb
+          key: ${{ runner.os }}-mihomo-${{ steps.get_version.outputs.VERSION_TAG }}
 
       - name: Install mihomo
         run: |
