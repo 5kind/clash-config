@@ -178,7 +178,7 @@ proxy-groups:
  exclude-filter: *filter-provider-info, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Asia_Map.png"}
 - {name: 欧美优选, type: fallback, include-all: true, lazy: true, filter: "(?i)^(?!.*高倍).*(英|uk|美|us|unitedstates|🇺🇸|united states)",
  exclude-filter: *filter-provider-info, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States_Map.png"}
-- {name: AI专线, type: fallback, include-all: true, lazy: true, interval: 900, filter: '(?i)(\[米\].*(SG|US|TW|MY)|\[OKZ\].*(GPT|Sora))', # url: http://generativelanguage.googleapis.com/generate_204,
+- {name: AI专线, type: url-test, include-all: true, tolerance: 500, lazy: true, interval: 900, filter: '(?i)(\[米\].*(SG|US|TW|MY)|\[OKZ\].*(GPT|Sora))', # url: http://generativelanguage.googleapis.com/generate_204,
  exclude-filter: *filter-provider-info, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"}
 - {name: 下载节点, type: load-balance, include-all: true, strategy: round-robin, lazy: true, hidden: true, filter: '(?i)^(?!.*高倍)\[OKZ\]',
  exclude-filter: *filter-provider-info, icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
