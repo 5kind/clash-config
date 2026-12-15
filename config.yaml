@@ -209,9 +209,20 @@ rules:
   - DOMAIN-SUFFIX,dl.google.com,云盘下载
   - DOMAIN-SUFFIX,googleusercontent.com,云盘下载
   - DOMAIN-SUFFIX,download.prss.microsoft.com,云盘下载
-  # Hugging Face（含 hf.co / hf.space）同时落在 category-ai-chat-!cn（人工智能）与
-  # category-ai-!cn（云盘下载），前者规则在前，若不提前拦截，模型/数据集下载会误入 AI专线
-  - GEOSITE,huggingface,云盘下载
+  # 大流量下载走「云盘下载」，网页/API 等小流量仍走「学术开发」
+  # 容器镜像 blob/安装包：registry 本身由下方 category-container 命中；以下为 category-* 未覆盖的 CDN/安装包
+  - DOMAIN-SUFFIX,cloudfront.docker.com,云盘下载
+  - DOMAIN-SUFFIX,download.docker.com,云盘下载
+  - DOMAIN-SUFFIX,desktop.docker.com,云盘下载
+  # Hugging Face：仅权重/数据集等文件下载 CDN 走云盘下载，网页与 API 走学术开发
+  # （huggingface.co / hf.co / hf.space 落在 category-ai-chat-!cn，不显式指定会进人工智能）
+  - DOMAIN-SUFFIX,cdn-lfs.huggingface.co,云盘下载
+  - DOMAIN-SUFFIX,cdn-lfs.hf.co,云盘下载
+  - DOMAIN-SUFFIX,cdn-lfs-us-1.hf.co,云盘下载
+  - DOMAIN-SUFFIX,cdn-lfs-eu-1.hf.co,云盘下载
+  - DOMAIN-SUFFIX,cdn.hf.co,云盘下载
+  - DOMAIN-SUFFIX,xethub.hf.co,云盘下载
+  - GEOSITE,huggingface,学术开发
   # Google 大流量入口：现有 category-* 均未覆盖，按「边缘补充」置于规则头
   - GEOSITE,google-play,云盘下载
   - DOMAIN-SUFFIX,gvt1.com,云盘下载
@@ -293,6 +304,8 @@ rules:
   - GEOSITE,category-cryptocurrency,学术开发
   - GEOSITE,category-anticensorship,学术开发
   - GEOSITE,category-tech-media,学术开发
+  # 容器镜像拉取（docker.io/ghcr.io/quay.io 等）属 category-dev 子集，提前走大流量；docker.com 网页/文档不受影响
+  - GEOSITE,category-container,云盘下载
   - GEOSITE,category-dev,学术开发
 # - 人工智能 (AI)
   - GEOSITE,category-ai-chat-!cn,人工智能
