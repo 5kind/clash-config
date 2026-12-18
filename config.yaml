@@ -59,7 +59,9 @@ tun:
 sniffer:
   enable: true
   parse-pure-ip: true
-  override-destination: false
+  # 手机端 Bettbox 为 normal DNS 模式：连接按 IP 进来，sniff 到的域名默认只用于匹配规则（SniffHost），
+  # 不覆写目标则代理由拨污染 IP（如 58.254.x）；开启后按域名拨号，由节点远端解析，规则分流才真正生效
+  override-destination: true
   sniff:
     HTTP: {ports: [80, 8080-8880]}
     TLS: {ports: [443, 8443]}
@@ -252,6 +254,9 @@ rules:
   - DOMAIN-SUFFIX,gvt1.com,云盘下载
   - DOMAIN-SUFFIX,gvt1-cn.com,云盘下载
   - DOMAIN-SUFFIX,drive.google.com,云盘下载
+  # Google Play 服务域名（注意是 .cn 不是 .com）：AliDNS 解析到污染 IP 58.254.137.235，
+  # 设备上落 GeoSite(CN) → 国内流量(直连)。提前走代理由节点远端解析（DoH：142.251.170.110）。
+  - DOMAIN,services.googleapis.cn,学术开发
   # AI IDE / 编程代理：meta-rules-dat 无对应分类（仅 category-dev 收录 Copilot 等少数），
   # 其余只在 category-ai-chat-!cn 里，不提前拦会被归到人工智能（含 3 倍节点）
   - DOMAIN-SUFFIX,cursor.com,学术开发
@@ -305,6 +310,8 @@ rules:
   # ==========================================
   # 3. 核心代理分流 (Proxy Groups)
   # ==========================================
+  # GFW 名单优先于国内流量：被墙域名即使被误收进国内分类/CN 也不得直连，统一走学术开发
+  - GEOSITE,gfw,学术开发
   # - 国内流量 (Domestic)
   # category
   - GEOSITE,category-game-platforms-download,国内流量
