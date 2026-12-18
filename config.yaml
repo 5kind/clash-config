@@ -361,12 +361,9 @@ rules:
   - PROCESS-NAME,GTA5_Enhanced.exe,游戏加速
   - PROCESS-NAME,GTA5_Enhanced_BE.exe,游戏加速
   # ==========================================
-  # 4. 兜底与全球收尾 (Fallback & Catch-all)
+  # 4. 兜底收尾 (Fallback & Catch-all)
   # ==========================================
-  # GFW 名单后置兜底：仅拦「所有 category-* 精细分类都没命中」的被墙域名，避免其落 GEOIP,CN 直连。
-  # 不可放在核心分流之前——gfw.list 含 +.googleapis.com/+.google.com/+.gstatic.com 等几乎全部 Google 通配，
-  # 抢跑会把 Gemini 的 geller-pa/robinfrontend-pa 等（本在 category-ai-chat-!cn→人工智能→AI专线）
-  # 劫持到学术开发的 HK 高倍机房节点，触发 Gemini「不支持此国家/地区」；Play 控制面域名也会跟着变慢。
+  # gfw 后置兜底：仅拦所有精细分类未命中的被墙域名；顺序有语义，保持原样
   - GEOSITE,gfw,学术开发
   - GEOSITE,CN,国内流量
   - GEOIP,CN,国内流量
