@@ -293,70 +293,73 @@ rules:
   - DOMAIN-SUFFIX,deepwiki.org,学术开发
   - DOMAIN-SUFFIX,lmstudio.ai,学术开发
   # ==========================================
-  # 3. 核心代理分流 (Proxy Groups)
+  # 2. 大流量分流 (Bulk Category Routing)
   # ==========================================
+  # 开头为常见 @cn 分类，防止被后方代理组 category 截获；同分流组聚拢，组内按行长度升序
   # - 国内流量 (Domestic)
-  # category
-  - GEOSITE,category-game-platforms-download,国内流量
-  - GEOSITE,category-game-accelerator-cn,国内流量
-  - GEOSITE,category-collaborate-cn,国内流量
-  - GEOSITE,category-companies@cn,国内流量
-  - GEOSITE,category-ecommerce@cn,国内流量
-  - GEOSITE,category-documents-cn,国内流量
-  - GEOSITE,category-scholar-cn,国内流量
-  - GEOSITE,category-media-cn,国内流量
-  - GEOSITE,category-games@cn,国内流量
-  - GEOSITE,category-games-cn,国内流量
-  - GEOSITE,category-bank-cn,国内流量
   - GEOSITE,category-cdn-cn,国内流量
   - GEOSITE,category-dev-cn,国内流量
   - GEOSITE,category-dev@cn,国内流量
-# - 学术开发 (Academic): Also Docker, github etc.
-  - GEOSITE,category-android-app-download,学术开发
-  - GEOSITE,category-password-management,学术开发
+  - GEOSITE,category-bank-cn,国内流量
+  - GEOSITE,category-media-cn,国内流量
+  - GEOSITE,category-games@cn,国内流量
+  - GEOSITE,category-games-cn,国内流量
+  - GEOSITE,category-scholar-cn,国内流量
+  - GEOSITE,category-companies@cn,国内流量
+  - GEOSITE,category-ecommerce@cn,国内流量
+  - GEOSITE,category-documents-cn,国内流量
+  - GEOSITE,category-collaborate-cn,国内流量
+  - GEOSITE,category-game-accelerator-cn,国内流量
+  - GEOSITE,category-game-platforms-download,国内流量
+  # container 为 dev 子集(docker/ghcr/quay 等)，须先于 dev 命中走云盘下载，故单列前置
+  - GEOSITE,category-container,云盘下载
+  # - 学术开发 (Academic)
+  - GEOSITE,category-dev,学术开发
+  - GEOSITE,category-tech-media,学术开发
   - GEOSITE,category-scholar-!cn,学术开发
   - GEOSITE,category-cryptocurrency,学术开发
   - GEOSITE,category-anticensorship,学术开发
-  - GEOSITE,category-tech-media,学术开发
-  # 容器镜像拉取（docker.io/ghcr.io/quay.io 等）属 category-dev 子集，提前走大流量；docker.com 网页/文档不受影响
-  - GEOSITE,category-container,云盘下载
-  - GEOSITE,category-dev,学术开发
-# - 人工智能 (AI)
+  - GEOSITE,category-password-management,学术开发
+  - GEOSITE,category-android-app-download,学术开发
+  # - 人工智能 (AI)：ai-chat⊂ai-!cn 且 Copilot 系在 dev∩ai-chat，须置于 dev 之后、ai-!cn 之前
   - GEOSITE,category-ai-chat-!cn,人工智能
-  # RevenueCat(ChatGPT 内购/订阅校验)不在 geosite 列表，曾掉入 MATCH 兜底走其他出口；与 AI 主流量保持同一出口
   - DOMAIN-SUFFIX,revenuecat.com,人工智能
-  - GEOSITE,youtube,影音娱乐
-# - 云盘下载 (Cloud Storage): Also cdn, big module download etc.
-  - GEOSITE,category-cdn-!cn,云盘下载
-  - GEOSITE,category-ai-!cn,云盘下载
-  - GEOSITE,category-emby,云盘下载
-  - GEOSITE,onedrive,云盘下载
-  - GEOSITE,dropbox,云盘下载
-  - GEOSITE,pikpak,云盘下载
+  # - 云盘下载 (Cloud Storage / CDN / 大流量)
   - GEOSITE,mega,云盘下载
-# - NSFW (Adult Content)
-  - GEOSITE,category-porn,NSFW
+  - GEOSITE,pikpak,云盘下载
+  - GEOSITE,dropbox,云盘下载
+  - GEOSITE,onedrive,云盘下载
+  - GEOSITE,category-emby,云盘下载
+  - GEOSITE,category-ai-!cn,云盘下载
+  - GEOSITE,category-cdn-!cn,云盘下载
+  # - 影音娱乐 (Entertainment)
+  - GEOSITE,youtube,影音娱乐
+  - GEOIP,netflix,影音娱乐
+  - GEOSITE,category-acg,影音娱乐
+  - GEOSITE,category-entertainment@!cn,影音娱乐
+  # - NSFW
   - GEOSITE,pixiv,NSFW
-# - 社交媒体 (Social Media)
-  - GEOSITE,category-social-media-!cn,社交媒体
-  - GEOSITE,telegram,社交媒体
-  - GEOSITE,discord,社交媒体
+  - GEOSITE,category-porn,NSFW
+  # - 社交媒体 (Social Media)
+  - GEOIP,twitter,社交媒体
   - GEOSITE,reddit,社交媒体
   - GEOIP,facebook,社交媒体
   - GEOIP,telegram,社交媒体
-  - GEOIP,twitter,社交媒体
-# - 游戏加速 (Game Acceleration)
+  - GEOSITE,discord,社交媒体
+  - GEOSITE,telegram,社交媒体
+  - GEOSITE,category-social-media-!cn,社交媒体
+  # ==========================================
+  # 3. 游戏与进程匹配 (Game: 域名在前，进程在后)
+  # ==========================================
+  # - 游戏域名 (GEOSITE)
   - GEOSITE,category-games-!cn,游戏加速
-  - PROCESS-NAME,TslGame.exe,游戏加速
+  # - 游戏进程 (PROCESS-NAME)
   - PROCESS-NAME,GTA5.exe,游戏加速
+  - PROCESS-NAME,TslGame.exe,游戏加速
   - PROCESS-NAME,GTA5_BE.exe,游戏加速
   - PROCESS-NAME,PlayGTAV.exe,游戏加速
   - PROCESS-NAME,GTA5_Enhanced.exe,游戏加速
   - PROCESS-NAME,GTA5_Enhanced_BE.exe,游戏加速
-# - 影音娱乐 (Entertainment)
-  - GEOSITE,category-entertainment@!cn,影音娱乐
-  - GEOSITE,category-acg,影音娱乐
-  - GEOIP,netflix,影音娱乐
   # ==========================================
   # 4. 兜底与全球收尾 (Fallback & Catch-all)
   # ==========================================
