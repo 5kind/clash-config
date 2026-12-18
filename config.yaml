@@ -135,6 +135,8 @@ dns:
     domain:
       - "+.google.com"
       - "+.googleapis.com"
+      # Google Play 装包 CDN：境内 DNS 解析到污染 IP(58.x)或无 A 记录，强制走 fallback 境外 DoH
+      - "+.gvt1.com"
       - "+.googleusercontent.com"
       - "+.googlevideo.com"
       - "+.youtube.com"
