@@ -197,7 +197,7 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"}
 - {name: 下载节点, <<: *proxy-group-fast-switch,
  filter: '(?i)^(?!.*高倍)\[OKZ\]',
- type: load-balance, strategy: round-robin, hidden: true,
+ type: url-test, tolerance: 100, interval: 600,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
 - {name: 下载专线,
  type: fallback, proxies: [下载节点, 故障转移],
