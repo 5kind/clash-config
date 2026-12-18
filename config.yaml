@@ -308,8 +308,6 @@ rules:
   # ==========================================
   # 3. 核心代理分流 (Proxy Groups)
   # ==========================================
-  # GFW 名单优先于国内流量：被墙域名即使被误收进国内分类/CN 也不得直连，统一走学术开发
-  - GEOSITE,gfw,学术开发
   # - 国内流量 (Domestic)
   # category
   - GEOSITE,category-game-platforms-download,国内流量
@@ -375,6 +373,11 @@ rules:
   # ==========================================
   # 4. 兜底与全球收尾 (Fallback & Catch-all)
   # ==========================================
+  # GFW 名单后置兜底：仅拦「所有 category-* 精细分类都没命中」的被墙域名，避免其落 GEOIP,CN 直连。
+  # 不可放在核心分流之前——gfw.list 含 +.googleapis.com/+.google.com/+.gstatic.com 等几乎全部 Google 通配，
+  # 抢跑会把 Gemini 的 geller-pa/robinfrontend-pa 等（本在 category-ai-chat-!cn→人工智能→AI专线）
+  # 劫持到学术开发的 HK 高倍机房节点，触发 Gemini「不支持此国家/地区」；Play 控制面域名也会跟着变慢。
+  - GEOSITE,gfw,学术开发
   - GEOSITE,CN,国内流量
   - GEOIP,CN,国内流量
   - GEOSITE,geolocation-!cn,其他流量
