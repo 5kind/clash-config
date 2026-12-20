@@ -229,14 +229,18 @@ rules:
   # ==========================================
   # 0. 直连与阻断 (Direct & Block)
   # ==========================================
-  # 内网/私有/跟踪器直连；邮件端口、NTP、镜像测速直连
+  # 内网/私有/跟踪器直连；邮件端口、NTP、镜像测速直连；国内 DoH 端点直连（避免被 category-doh 抓去代理）
   # 同组内按行长度升序
+  - DOMAIN,doh.360.cn,直接连接
   - DOMAIN,cachyos.org,直接连接
   - DST-PORT,25/465/587,直接连接
+  - DOMAIN,doh.18bit.cn,直接连接
   - GEOIP,lan,直接连接,no-resolve
   - DOMAIN-KEYWORD,aria2,直接连接
   - DOMAIN,geoip.kde.org,直接连接
   - DOMAIN-SUFFIX,live.cn,直接连接
+  - DOMAIN-SUFFIX,doh.pub,直接连接
+  - DOMAIN,dns.alidns.com,直接连接
   - GEOIP,private,直接连接,no-resolve
   - PROCESS-NAME,rate-mirrors,直接连接
   - GEOSITE,private,直接连接,no-resolve
@@ -315,8 +319,11 @@ rules:
   - GEOSITE,category-container,云盘下载
   # - 学术开发 (Academic)
   - GEOSITE,category-dev,学术开发
+  - GEOSITE,category-doh,学术开发
   - GEOSITE,category-tech-media,学术开发
   - GEOSITE,category-scholar-!cn,学术开发
+  - GEOSITE,category-vpnservices,学术开发
+  - GEOSITE,category-web-archive,学术开发
   - GEOSITE,category-cryptocurrency,学术开发
   - GEOSITE,category-anticensorship,学术开发
   - GEOSITE,category-password-management,学术开发
@@ -325,13 +332,11 @@ rules:
   - GEOSITE,category-ai-chat-!cn,人工智能
   - DOMAIN-SUFFIX,revenuecat.com,人工智能
   # - 云盘下载 (Cloud Storage / CDN / 大流量)
-  - GEOSITE,mega,云盘下载
-  - GEOSITE,pikpak,云盘下载
-  - GEOSITE,dropbox,云盘下载
-  - GEOSITE,onedrive,云盘下载
   - GEOSITE,category-emby,云盘下载
   - GEOSITE,category-ai-!cn,云盘下载
   - GEOSITE,category-cdn-!cn,云盘下载
+  # netdisk-!cn 覆盖 mega/pikpak/dropbox/onedrive，且不含 CN 域名
+  - GEOSITE,category-netdisk-!cn,云盘下载
   # - 影音娱乐 (Entertainment)
   - GEOSITE,youtube,影音娱乐
   - GEOIP,netflix,影音娱乐
@@ -353,6 +358,7 @@ rules:
   # ==========================================
   # - 游戏域名 (GEOSITE)
   - GEOSITE,category-games-!cn,游戏加速
+  - GEOSITE,category-flight-simulator,游戏加速
   # - 游戏进程 (PROCESS-NAME)
   - PROCESS-NAME,GTA5.exe,游戏加速
   - PROCESS-NAME,TslGame.exe,游戏加速
