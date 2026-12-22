@@ -212,7 +212,7 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/World_Map.png"}
 # Note: 自动选择、故障转移、负载均衡均排除节点信息、高倍与直连节点；手动选择排除节点信息与高倍节点
 - {name: 自动选择, <<: *proxy-group-fast-switch, filter: *filter-normal-magnification,
- type: url-test, tolerance: 100, interval: 600,
+ type: url-test, tolerance: 100, interval: 600, lazy: false,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"}
 - {name: 故障转移, <<: *proxy-group-fast-switch, filter: *filter-normal-magnification,
  type: fallback,
