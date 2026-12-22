@@ -11,7 +11,7 @@ x-proxy-group-streaming: &proxy-group-streaming {type: select, proxies: [EMBY专
 x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
 x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [REJECT, 直接连接, 下载专线, EMBY专线, 默认选择, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择]}
 # 订阅更新和延迟测试相关
-x-proxy-providers-common: &proxy-providers-common {type: http, interval: 86400, health-check: {enable: true, url: "http://www.gstatic.com/generate_204", interval: 1800, timeout: 3000, lazy: true, expected-status: 204}}
+x-proxy-providers-common: &proxy-providers-common {type: http, interval: 86400, health-check: {enable: true, url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 3000, lazy: true, expected-status: 204}}
 x-filter-provider-info: &filter-provider-info "(?i)(群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|频道|无法|说明|使用|提示|特别|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)"
 x-filter-normal-magnification: &filter-normal-magnification "(?i)^(?!.*(?:高倍|直接连接)).*$"
 x-proxy-group-fast-switch: &proxy-group-fast-switch {include-all: true, lazy: true, timeout: 15000, max-failed-times: 2, exclude-filter: *filter-provider-info}
@@ -212,7 +212,7 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/World_Map.png"}
 # Note: 自动选择、故障转移、负载均衡均排除节点信息、高倍与直连节点；手动选择排除节点信息与高倍节点
 - {name: 自动选择, <<: *proxy-group-fast-switch, filter: *filter-normal-magnification,
- type: url-test, tolerance: 100, interval: 600, lazy: false,
+ type: url-test, tolerance: 100, interval: 600,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"}
 - {name: 故障转移, <<: *proxy-group-fast-switch, filter: *filter-normal-magnification,
  type: fallback,
