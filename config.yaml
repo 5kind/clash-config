@@ -211,7 +211,7 @@ proxy-groups:
  type: load-balance, strategy: round-robin, hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png"}
 - {name: 下载专线,
- type: fallback, proxies: [廉价节点, 下载节点, 故障转移], hidden: true,
+ type: fallback, proxies: [廉价节点, 下载节点, 故障转移],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
 - {name: EMBY专线, exclude-filter: *filter-provider-info,
  filter: '(?i)(EMBY)',
