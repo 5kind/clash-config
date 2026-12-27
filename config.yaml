@@ -182,7 +182,7 @@ proxy-groups:
 - {name: 倍率专线,
  filter: "(?i)(专|專|高倍)",
  type: select, include-all: true,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/mini/＊3.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/mini/x3.0.png"}
 - {name: 亚太节点, <<: *proxy-group-fast-switch,
  filter: "(?i)^(?!.*高倍).*(港|hk|hongkong|🇭🇰|hong kong|台|tw|taiwan|日|jp|japan|🇯🇵|韩|kr|新加坡|sg|singapore|🇸🇬|越南|vn|vietnam)",
  type: url-test, tolerance: 100,
@@ -190,9 +190,9 @@ proxy-groups:
 - {name: 亚太高倍, <<: *proxy-group-fast-switch,
  filter: "(?i)^(?=.*高倍).*(港|hk|hongkong|🇭🇰|hong kong|台|tw|taiwan|日|jp|japan|🇯🇵|韩|kr|新加坡|sg|singapore|🇸🇬|越南|vn|vietnam)",
  type: fallback,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/mini/＊3.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/mini/x4.0.png"}
 - {name: 亚太快速,
- type: fallback, proxies: [亚太节点, 亚太高倍],
+ type: fallback, proxies: [亚太节点, 亚太高倍], hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Asia_Map.png"}
 - {name: 欧美优选, <<: *proxy-group-fast-switch,
  filter: "(?i)^(?!.*高倍).*(英|uk|美|us|unitedstates|🇺🇸|united states)",
@@ -204,14 +204,14 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"}
 - {name: 廉价节点, <<: *proxy-group-fast-switch,
  filter: '(?i)^(?!.*高倍)\[OKZ\]',
- type: url-test, tolerance: 100, hidden: true,
+ type: url-test, tolerance: 100,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Airport.png"}
 - {name: 下载节点, <<: *proxy-group-fast-switch,
  filter: '(?i)^(?!.*高倍)\[OKZ\]',
  type: load-balance, strategy: round-robin, hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
 - {name: 下载专线,
- type: fallback, proxies: [廉价节点, 下载节点, 故障转移],
+ type: fallback, proxies: [廉价节点, 下载节点, 故障转移], hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
 - {name: EMBY专线, exclude-filter: *filter-provider-info,
  filter: '(?i)(EMBY)',
