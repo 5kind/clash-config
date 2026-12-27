@@ -153,7 +153,7 @@ proxy-groups:
 - {name: 人工智能, <<: *proxy-group-ai, hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"}
 - {name: 社交媒体, <<: *proxy-group-default,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png"}
 - {name: 游戏加速, <<: *proxy-group-asia,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png"}
 - {name: 云盘下载, <<: *proxy-group-highflow,
@@ -209,7 +209,7 @@ proxy-groups:
 - {name: 下载节点, <<: *proxy-group-fast-switch,
  filter: '(?i)^(?!.*高倍)\[OKZ\]',
  type: load-balance, strategy: round-robin, hidden: true,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Round_Robin.png"}
 - {name: 下载专线,
  type: fallback, proxies: [廉价节点, 下载节点, 故障转移], hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png"}
