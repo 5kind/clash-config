@@ -1,15 +1,15 @@
 ######### 锚点 start #######
 # 策略组相关
 x-proxy-group-auto: &proxy-group-auto {type: fallback, proxies: [自动选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-default: &proxy-group-default {type: select, proxies: [默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-direct: &proxy-group-direct {type: select, proxies: [直接连接, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择]}
+x-proxy-group-default: &proxy-group-default {type: select, proxies: [默认选择, 下载专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-direct: &proxy-group-direct {type: select, proxies: [直接连接, 默认选择, 手动选择]}
 x-proxy-group-ai: &proxy-group-ai {type: select, proxies: [AI专线, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-west: &proxy-group-west {type: select, proxies: [欧美优选, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-asia: &proxy-group-asia {type: select, proxies: [亚太快速, 默认选择, 下载专线, EMBY专线, 欧美优选, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-highflow: &proxy-group-highflow {type: select, proxies: [下载专线, EMBY专线, 默认选择, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-west: &proxy-group-west {type: select, proxies: [欧美优选, 默认选择, 下载专线, 亚太快速, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-asia: &proxy-group-asia {type: select, proxies: [亚太快速, 默认选择, 下载专线, 欧美优选, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-highflow: &proxy-group-highflow {type: select, proxies: [下载专线, 默认选择, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-streaming: &proxy-group-streaming {type: select, proxies: [EMBY专线, 默认选择, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
-x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [REJECT, 直接连接, 下载专线, EMBY专线, 默认选择, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择]}
+x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认选择, 下载专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
+x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [REJECT, 直接连接, 默认选择, 手动选择]}
 # 订阅更新和延迟测试相关
 x-proxy-providers-common: &proxy-providers-common {type: http, interval: 86400, health-check: {enable: true, url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 3000, lazy: true, expected-status: 204}}
 x-filter-provider-info: &filter-provider-info "(?i)(群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|频道|无法|说明|使用|提示|特别|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)"
@@ -150,14 +150,14 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"}
 - {name: 学术开发, <<: *proxy-group-default,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png"}
-- {name: 人工智能, <<: *proxy-group-ai,
+- {name: 人工智能, <<: *proxy-group-ai, hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"}
 - {name: 社交媒体, <<: *proxy-group-default,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png"}
 - {name: 游戏加速, <<: *proxy-group-asia,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png"}
 - {name: 云盘下载, <<: *proxy-group-highflow,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/iCloud.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png"}
 - {name: 影音娱乐, <<: *proxy-group-streaming,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png"}
 - {name: NSFW, <<: *proxy-group-west,
