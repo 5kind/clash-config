@@ -236,6 +236,9 @@ proxy-groups:
  filter: "(?i)^(?!.*(?:高倍)).*$",
  type: select, include-all: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png"}
+# 显式定义 GLOBAL 仅为上图标；复用默认锚点，不维护成员列表
+- {name: GLOBAL, <<: *proxy-group-default,
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"}
 
 rules:
   # ==========================================
