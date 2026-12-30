@@ -1,6 +1,6 @@
 ######### 锚点 start #######
 # 策略组相关
-x-proxy-group-auto: &proxy-group-auto {type: fallback, proxies: [自动选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-auto: &proxy-group-auto {type: fallback, proxies: [自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-default: &proxy-group-default {type: select, proxies: [默认选择, 下载专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-direct: &proxy-group-direct {type: select, proxies: [直接连接, 默认选择, 手动选择]}
 x-proxy-group-ai: &proxy-group-ai {type: select, proxies: [AI专线, 默认选择, 下载专线, EMBY专线, 亚太快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
@@ -153,7 +153,7 @@ proxy-groups:
 - {name: 人工智能, <<: *proxy-group-ai, hidden: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"}
 - {name: 社交媒体, <<: *proxy-group-default,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"}
 - {name: 游戏加速, <<: *proxy-group-asia,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png"}
 - {name: 云盘下载, <<: *proxy-group-highflow,
@@ -234,7 +234,7 @@ proxy-groups:
 - {name: 手动选择, exclude-filter: *filter-provider-info,
  filter: "(?i)^(?!.*(?:高倍)).*$",
  type: select, include-all: true,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"}
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png"}
 
 rules:
   # ==========================================
@@ -383,11 +383,12 @@ rules:
   # 4. 兜底收尾 (Fallback & Catch-all)
   # ==========================================
   # gfw 后置兜底：仅拦所有精细分类未命中的被墙域名；顺序有语义，保持原样
-  - GEOSITE,gfw,学术开发
+  - GEOSITE,gfw,默认选择
   - GEOSITE,CN,国内流量
   - GEOIP,CN,国内流量
-  - GEOSITE,geolocation-!cn,其他流量
-  - GEOIP,!cn,其他流量,no-resolve
+  # 以下两行逻辑上属其他流量，因紧接 MATCH 而注释；保留作未来扩展/临时分流锚点
+  # - GEOSITE,geolocation-!cn,其他流量
+  # - GEOIP,!cn,其他流量,no-resolve
   - MATCH,其他流量
 
 geox-url:
