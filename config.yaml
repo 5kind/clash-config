@@ -3,12 +3,13 @@
 x-proxy-group-auto: &proxy-group-auto {type: fallback, proxies: [自动选择, 下载专线, 原生加速, 倍率专线, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-default: &proxy-group-default {type: select, proxies: [默认选择, 下载专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-direct: &proxy-group-direct {type: select, proxies: [直接连接, 默认选择, 手动选择]}
-x-proxy-group-ai: &proxy-group-ai {type: select, proxies: [AI专线, 默认选择, 下载专线, EMBY专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-west: &proxy-group-west {type: select, proxies: [欧美优选, 默认选择, 下载专线, 东亚快速, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-asia: &proxy-group-asia {type: select, proxies: [东亚快速, 默认选择, 下载专线, 欧美优选, 原生加速, 倍率专线, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-highflow: &proxy-group-highflow {type: select, proxies: [下载专线, 默认选择, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-streaming: &proxy-group-streaming {type: select, proxies: [EMBY专线, 默认选择, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
-x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认选择, 下载专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
+# x-proxy-group-ai: &proxy-group-ai {type: select, proxies: [AI专线, 默认选择, 下载专线, EMBY专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-west: &proxy-group-west {type: select, proxies: [欧美优选, 默认选择, 下载专线, 东亚快速, 原生加速, 倍率专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-asia: &proxy-group-asia {type: select, proxies: [东亚快速, 默认选择, 下载专线, 欧美优选, 原生加速, 倍率专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-highflow: &proxy-group-highflow {type: select, proxies: [下载专线, 默认选择, 东亚快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-catchall: &proxy-group-catchall {type: select, proxies: [下载专线, 默认选择, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+x-proxy-group-streaming: &proxy-group-streaming {type: select, proxies: [EMBY专线, 默认选择, 东亚快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
+# x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认选择, 下载专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
 x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [REJECT, 直接连接, 默认选择, 手动选择]}
 # 订阅更新和延迟测试相关
 x-proxy-providers-common: &proxy-providers-common {type: http, interval: 86400, health-check: {enable: true, url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 3000, lazy: true, expected-status: 204}}
@@ -150,8 +151,12 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"}
 - {name: 学术开发, <<: *proxy-group-default,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png"}
-- {name: 人工智能, <<: *proxy-group-ai, hidden: true,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"}
+# - {name: 人工智能, <<: *proxy-group-ai, hidden: true,
+#  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"}
+- {name: AI专线, <<: *proxy-group-fast-switch,
+ filter: '(?i)(\[米\].*(SG|US|TW|MY)|\[OKZ\].*(GPT|Sora))', # url: http://generativelanguage.googleapis.com/generate_204,
+ type: fallback,
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"}
 - {name: 社交媒体, <<: *proxy-group-asia,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"}
 - {name: 游戏加速, <<: *proxy-group-asia,
@@ -166,14 +171,14 @@ proxy-groups:
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China_Map.png"}
 - {name: 广告阻断, <<: *proxy-group-reject,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AdBlack.png"}
-- {name: 其他流量, <<: *proxy-group-highflow,
+- {name: 其他流量, <<: *proxy-group-catchall,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png"}
   # 地区分组：东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 下载专线, EMBY专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择
 - {name: 订阅信息, filter: *filter-provider-info,
  type: load-balance, include-all: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png"}
 - {name: 分流状态,
- type: load-balance, proxies: [学术开发, 人工智能, 社交媒体, 游戏加速, 云盘下载, 影音娱乐, NSFW, 国内流量, 广告阻断, 其他流量],
+ type: load-balance, proxies: [学术开发, AI专线, 社交媒体, 游戏加速, 云盘下载, 影音娱乐, NSFW, 国内流量, 广告阻断, 其他流量],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png"}
 - {name: 原生加速,
  filter: "(?i)(原生|混合负载|全球加速|动态加速|智能路由|ISP|家宽)",
@@ -198,10 +203,6 @@ proxy-groups:
  filter: "(?i)^(?!.*高倍).*(英|uk|美|us|unitedstates|🇺🇸|united states)",
  type: fallback,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States_Map.png"}
-- {name: AI专线, <<: *proxy-group-fast-switch,
- filter: '(?i)(\[米\].*(SG|US|TW|MY)|\[OKZ\].*(GPT|Sora))', # url: http://generativelanguage.googleapis.com/generate_204,
- type: fallback,
- icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"}
 - {name: 廉价节点, <<: *proxy-group-fast-switch,
  filter: '(?i)^(?!.*高倍)\[OKZ\]',
  type: url-test, tolerance: 100,
@@ -341,9 +342,9 @@ rules:
   - GEOSITE,category-anticensorship,学术开发
   - GEOSITE,category-password-management,学术开发
   - GEOSITE,category-android-app-download,学术开发
-  # - 人工智能 (AI)：ai-chat⊂ai-!cn 且 Copilot 系在 dev∩ai-chat，须置于 dev 之后、ai-!cn 之前
-  - GEOSITE,category-ai-chat-!cn,人工智能
-  - DOMAIN-SUFFIX,revenuecat.com,人工智能
+  # - AI专线 (AI)：ai-chat⊂ai-!cn 且 Copilot 系在 dev∩ai-chat，须置于 dev 之后、ai-!cn 之前
+  - GEOSITE,category-ai-chat-!cn,AI专线
+  - DOMAIN-SUFFIX,revenuecat.com,AI专线
   # - 云盘下载 (Cloud Storage / CDN / 大流量)
   - GEOSITE,category-emby,云盘下载
   - GEOSITE,category-ai-!cn,云盘下载
