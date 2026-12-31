@@ -10,7 +10,7 @@ x-proxy-group-highflow: &proxy-group-highflow {type: select, proxies: [下载专
 x-proxy-group-catchall: &proxy-group-catchall {type: select, proxies: [下载专线, 默认代理, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 x-proxy-group-streaming: &proxy-group-streaming {type: select, proxies: [EMBY专线, 默认代理, 东亚快速, 原生加速, 倍率专线, 欧美优选, 其它地区, 自动选择, 故障转移, 负载均衡, 手动选择, 直接连接]}
 # x-proxy-group-failback: &proxy-group-failback {type: select, proxies: [负载均衡, 默认代理, 下载专线, 东亚快速, 原生加速, 倍率专线, 欧美优选, AI专线, 其它地区, 自动选择, 故障转移, 手动选择, 直接连接]}
-x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [REJECT, 直接连接, 默认代理, 手动选择]}
+x-proxy-group-reject: &proxy-group-reject {type: select, proxies: [拒绝服务, 直接连接, 默认代理, 手动选择]}
 # 订阅更新和延迟测试相关
 x-proxy-providers-common: &proxy-providers-common {type: http, interval: 86400, health-check: {enable: true, url: "http://www.gstatic.com/generate_204", interval: 300, timeout: 3000, lazy: true, expected-status: 204}}
 x-filter-provider-info: &filter-provider-info "(?i)(群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|剩余|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|频道|无法|说明|使用|提示|特别|支持|教程|关注|更新|作者|加入|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)"
@@ -149,7 +149,7 @@ dns:
       - "+.github.com"
       - "+.githubusercontent.com"
 
-proxies: [{name: "直接连接", type: direct, udp: true}]
+proxies: []
 proxy-groups:
 - {name: 默认代理, <<: *proxy-group-auto,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"}
@@ -211,28 +211,34 @@ proxy-groups:
 - {name: 东亚快速,
  type: select, proxies: [香港节点, 台湾节点, 新加坡节点, 日韩节点],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Asia_Map.png"}
-- {name: 香港节点, <<: *proxy-group-region-combo, proxies: [香港自动, 香港高倍]}
+- {name: 香港节点, <<: *proxy-group-region-combo, proxies: [香港自动, 香港高倍],
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"}
 - {name: 香港自动, <<: *proxy-group-region-auto,
  filter: "(?i)^(?!.*高倍).*(港|hk|hongkong|🇭🇰|hong kong)"}
 - {name: 香港高倍, <<: *proxy-group-region-failback,
  filter: "(?i)^(?=.*高倍).*(港|hk|hongkong|🇭🇰|hong kong)"}
-- {name: 台湾节点, <<: *proxy-group-region-combo, proxies: [台湾自动, 台湾高倍]}
+- {name: 台湾节点, <<: *proxy-group-region-combo, proxies: [台湾自动, 台湾高倍],
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"}
 - {name: 台湾自动, <<: *proxy-group-region-auto,
  filter: "(?i)^(?!.*高倍).*(台|tw|taiwan)"}
 - {name: 台湾高倍, <<: *proxy-group-region-failback,
  filter: "(?i)^(?=.*高倍).*(台|tw|taiwan)"}
-- {name: 新加坡节点, <<: *proxy-group-region-combo, proxies: [新加坡自动, 新加坡高倍]}
+- {name: 新加坡节点, <<: *proxy-group-region-combo, proxies: [新加坡自动, 新加坡高倍],
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"}
 - {name: 新加坡自动, <<: *proxy-group-region-auto,
  filter: "(?i)^(?!.*高倍).*(新加坡|sg|singapore|🇸🇬)"}
 - {name: 新加坡高倍, <<: *proxy-group-region-failback,
  filter: "(?i)^(?=.*高倍).*(新加坡|sg|singapore|🇸🇬)"}
-- {name: 日韩节点, <<: *proxy-group-region-combo, proxies: [日本节点, 韩国节点, 日韩高倍]}
-- {name: 日本节点, <<: *proxy-group-region-combo, proxies: [日本自动, 日本高倍]}
+- {name: 日韩节点, <<: *proxy-group-region-combo, proxies: [日本节点, 韩国节点, 日韩高倍],
+icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"}
+- {name: 日本节点, <<: *proxy-group-region-combo, proxies: [日本自动, 日本高倍],
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"}
 - {name: 日本自动, <<: *proxy-group-region-auto,
  filter: "(?i)^(?!.*高倍).*(日|jp|japan|🇯🇵)"}
 - {name: 日本高倍, <<: *proxy-group-region-failback,
  filter: "(?i)^(?=.*高倍).*(日|jp|japan|🇯🇵)"}
-- {name: 韩国节点, <<: *proxy-group-region-combo, proxies: [韩国自动, 韩国高倍]}
+- {name: 韩国节点, <<: *proxy-group-region-combo, proxies: [韩国自动, 韩国高倍],
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"}
 - {name: 韩国自动, <<: *proxy-group-region-auto,
  filter: "(?i)^(?!.*高倍).*(韩|kr)"}
 - {name: 韩国高倍, <<: *proxy-group-region-failback,
@@ -255,13 +261,17 @@ proxy-groups:
  type: select,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States_Map.png"}
 - {name: 英国节点, <<: *proxy-group-region-failback,
- filter: "(?i)(英|uk)"}
+ filter: "(?i)(英|uk)",
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_Kingdom.png"}
 - {name: 美国节点, <<: *proxy-group-region-failback,
- filter: "(?i)(美|us|unitedstates|🇺🇸|united states)"}
+ filter: "(?i)(美|us|unitedstates|🇺🇸|united states)",
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"}
 - {name: 法国节点, <<: *proxy-group-region-failback,
- filter: "(?i)(法|fr|france|🇫🇷)"}
+ filter: "(?i)(法|fr|france|🇫🇷)",
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/France.png"}
 - {name: 土耳其节点, <<: *proxy-group-region-failback,
- filter: "(?i)(土|tr|turkey|🇹🇷)"}
+ filter: "(?i)(土|tr|turkey|🇹🇷)",
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Turkey.png"}
 - {name: 其它地区, <<: *proxy-group-fast-switch,
  proxies: [印尼节点, 泰国节点, 马来节点, 印度节点],
  filter: '(?i)^(?!.*(?:直接连接|EMBY|原生|混合负载|全球加速|动态加速|智能路由|ISP|家宽|专|專|港|hk|hongkong|🇭🇰|hong kong|台|tw|taiwan|日|jp|japan|🇯🇵|韩|kr|新加坡|sg|singapore|🇸🇬|美|us|unitedstates|🇺🇸|united states|英|uk|法|fr|france|🇫🇷|土|tr|turkey|🇹🇷|加|ca|canada|🇨🇦|印尼|indonesia|🇮🇩|泰国|thailand|🇹🇭|马来|malaysia|🇲🇾|印度|india|🇮🇳|GPT|Sora)).*',
@@ -283,9 +293,14 @@ proxy-groups:
  filter: "(?i)^(?!.*(?:高倍)).*$",
  type: select, include-all: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png"}
-# 显式定义 GLOBAL 仅为上图标；成员按内核默认顺序全量列出（DIRECT/REJECT/顶层 proxies/全部策略组），供故障排除与完整分流状态展示，增删策略组时须同步
+  # 特殊功能组：顶层 proxies 不支持 icon，故包装成组以挂图标并隐藏；GLOBAL 用它们替代内置 DIRECT/REJECT
+- {name: 直接连接, type: select, proxies: [DIRECT], hidden: true,
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Direct.png"}
+- {name: 拒绝服务, type: select, proxies: [REJECT], hidden: true,
+ icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Reject.png"}
+# 显式定义 GLOBAL 仅为上图标；成员全量列出（以 直接连接/拒绝服务 替代内置 DIRECT/REJECT），供故障排除与完整分流状态展示，增删策略组时须同步
 - {name: GLOBAL, type: select,
- proxies: [DIRECT, REJECT, 直接连接, 默认代理, AI专线, 学术开发, 社交媒体, 游戏加速, 云盘下载, NSFW, 影音娱乐, 国内流量, 广告阻断, 其他流量, 订阅信息, 分流状态, 廉价节点, 下载节点, 下载专线, EMBY专线, 原生加速, 倍率专线, 东亚快速, 香港节点, 香港自动, 香港高倍, 台湾节点, 台湾自动, 台湾高倍, 新加坡节点, 新加坡自动, 新加坡高倍, 日韩节点, 日本节点, 日本自动, 日本高倍, 韩国节点, 韩国自动, 韩国高倍, 日韩高倍, 印尼节点, 泰国节点, 马来节点, 印度节点, 欧美优选, 英国节点, 美国节点, 法国节点, 土耳其节点, 其它地区, 禁漫专线, 自动选择, 故障转移, 负载均衡, 手动选择],
+ proxies: [直接连接, 拒绝服务, 默认代理, AI专线, 学术开发, 社交媒体, 游戏加速, 云盘下载, NSFW, 影音娱乐, 国内流量, 广告阻断, 其他流量, 订阅信息, 分流状态, 廉价节点, 下载节点, 下载专线, EMBY专线, 原生加速, 倍率专线, 东亚快速, 香港节点, 香港自动, 香港高倍, 台湾节点, 台湾自动, 台湾高倍, 新加坡节点, 新加坡自动, 新加坡高倍, 日韩节点, 日本节点, 日本自动, 日本高倍, 韩国节点, 韩国自动, 韩国高倍, 日韩高倍, 印尼节点, 泰国节点, 马来节点, 印度节点, 欧美优选, 英国节点, 美国节点, 法国节点, 土耳其节点, 其它地区, 禁漫专线, 自动选择, 故障转移, 负载均衡, 手动选择],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"}
 
 rules:
