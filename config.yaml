@@ -57,8 +57,9 @@ tun:
   auto-route: true             # 只影响 A 自己的出网（表 2022），不影响转发
   auto-redirect: false         # 关键：关掉 tproxy 劫持，别在 PREROUTING 抢走转发包
   auto-detect-interface: true  # 有线/WiFi 切换不用改配置
-  route-exclude-address:       # 防止 mihomo 把虚拟网流量卷进 tun
-    - 10.126.126.0/24
+  route-exclude-address:       # 10.0.0.0/8 与 172.28.0.0/16（DroidSpaces）绕开 tun 直连，防止 mihomo 把虚拟网流量卷进 tun
+    - 10.0.0.0/8
+    - 172.28.0.0/16
     - 192.168.0.0/24
 
 sniffer:
