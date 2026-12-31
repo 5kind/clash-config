@@ -207,9 +207,10 @@ proxy-groups:
  type: select, include-all: true,
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png"}
   # 地区分类：东亚快速、欧美优选、其它地区、禁漫专线（内部节点组隐藏）
-  # 东亚快速：理论低延迟，面板可见选择器；下挂地区 failback 组合（隐藏），内部自动(url-test)+高倍(fallback)
+  # 东亚快速：理论低延迟，面板可见测速(url-test)；下挂地区 failback 组合（隐藏），内部自动(url-test)+高倍(fallback)
 - {name: 东亚快速,
- type: select, proxies: [香港节点, 台湾节点, 新加坡节点, 日韩节点],
+ type: url-test, tolerance: 100, lazy: true, timeout: 15000, max-failed-times: 2,
+ proxies: [香港节点, 台湾节点, 新加坡节点, 日韩节点],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Asia_Map.png"}
 - {name: 香港节点, <<: *proxy-group-region-combo, proxies: [香港自动, 香港高倍],
  icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"}
